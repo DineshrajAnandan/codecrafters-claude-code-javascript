@@ -1,5 +1,6 @@
 import OpenAI from "openai";
-import fs from 'fs/promises';
+import { TOOL_META as READ_TOOL_META } from './tools/read'
+import { handleToolCalls } from './aiResponseHelper'
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -23,23 +24,7 @@ async function main() {
     model: "anthropic/claude-haiku-4.5",
     messages: [{ role: "user", content: prompt }],
     tools: [
-      {
-        "type": "function",
-        "function": {
-          "name": "Read",
-          "description": "Read and return the contents of a file",
-          "parameters": {
-            "type": "object",
-            "properties": {
-              "file_path": {
-                "type": "string",
-                "description": "The path to the file to read"
-              }
-            },
-            "required": ["file_path"]
-          }
-        }
-      }
+      READ_TOOL_META
     ]
   });
 
@@ -50,51 +35,12 @@ async function main() {
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
 
-  var toolCalls = getToolCallsFromResponse(response);
+  let { toolsProcessed } = handleToolCalls(response);
 
-  if(toolCalls == null || toolCalls.length == 0) {
+  if(toolsProcessed == 0) {
     console.log(response.choices[0].message.content);
-    return;
   }
-
-  await callTools(toolCalls);
   
-}
-
-function getToolCallsFromResponse(response) {
-   if (!response.choices || response.choices.length === 0) {
-    throw new Error("no choices in response");
-  }
-
-  return response.choices[0].message.tool_calls;
-}
-
-async function callTools(toolCalls) {
-  for(let toolCall of toolCalls) {
-    let functionName = toolCall.function.name;
-    switch(functionName) {
-      case 'Read': {
-        let args = JSON.parse(toolCall.function.arguments);
-        let content = await readFile(args['file_path'])
-        console.log(content);
-        break;
-      }
-
-      default: {
-        break;
-      }
-    }
-  }
-}
-
-async function readFile(filePath) {
-    try {
-        return await fs.readFile(filePath, 'utf-8');
-    }
-    catch (err) {
-        console.log("Error reading file: ", err)
-    }
-    
 }
 
 main();
