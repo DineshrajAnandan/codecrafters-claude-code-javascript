@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import fs from 'fs';
+import fs from 'fs/promises';
 
 async function main() {
   const [, , flag, prompt] = process.argv;
