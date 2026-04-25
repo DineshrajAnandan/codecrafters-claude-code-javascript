@@ -1,6 +1,6 @@
 import OpenAI from "openai";
-import { TOOL_META as READ_TOOL_META } from './tools/read'
-import { handleToolCalls } from './aiResponseHelper'
+import { TOOL_META as READ_TOOL_META } from './tools/read.js'
+import { handleToolCalls } from './aiResponseHelper.js'
 
 async function main() {
   const [, , flag, prompt] = process.argv;
