@@ -30,11 +30,11 @@ export const TOOL_META = {
 
 export async function execTool(filePath, content) {
     try {
-        return await fs.writeFile(filePath, content);
+        await fs.writeFile(filePath, content);
+        return `successfully writted file to the path ${filePath}`
     }
     catch (err) {
         console.log("Error writing file: ", err)
-    }
-    
-    return "";    
+        return `failed to write file to the path ${filePath}`
+    }  
 }
