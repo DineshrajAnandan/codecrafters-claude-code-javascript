@@ -9,7 +9,7 @@ export class LLMService {
     messages = [];        
 
     constructor() {
-        initClient();
+        this.initClient();
     }
 
     initClient() {
