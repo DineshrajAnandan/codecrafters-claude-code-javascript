@@ -1,6 +1,5 @@
 import OpenAI from "openai";
 import fs from 'fs';
-// import {readFile} from './tools/read'
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -78,6 +77,7 @@ async function callTools(toolCalls) {
         let args = JSON.parse(toolCall.function.arguments);
         let content = await readFile(args['file_path'])
         console.log(content);
+        break;
       }
 
       default: {
@@ -89,7 +89,7 @@ async function callTools(toolCalls) {
 
 async function readFile(filePath) {
     try {
-        return await fs.readFile(filePath);
+        return await fs.readFile(filePath, 'utf-8');
     }
     catch (err) {
         console.log("Error reading file: ", err)
