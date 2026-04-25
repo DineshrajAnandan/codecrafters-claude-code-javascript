@@ -38,7 +38,7 @@ async function handleToolCall(toolCall) {
     }
 }
 
-async function processReadToolCall() {
+async function processReadToolCall(functionArgs) {
     let content = await execReadTool(functionArgs[READ_TOOL_ARGUMENTS.filePath])
     console.log(content);
 }
