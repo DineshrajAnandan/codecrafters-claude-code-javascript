@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import fs from 'fs';
 // import {readFile} from './tools/read'
 
 async function main() {
