@@ -13,12 +13,12 @@ export async function handleToolCalls(response) {
     };
   }
 
-  for(let toolCall of toolCalls) {
-    handleToolCall(toolCall)
-  }
-
   return {
-    toolsProcessed: toolCalls.length
+    toolsProcessed: toolCalls.length,
+    toolsResponse: toolCalls.map(tc => ({
+        id: tc.id,
+        content: handleToolCall(tc)
+    }))
   }
 }
 
@@ -29,16 +29,14 @@ async function handleToolCall(toolCall) {
     switch(functionName) {
       case READ_TOOL_META.function.name: 
       {
-        await processReadToolCall(functionArgs)
-        break;
+        return await processReadToolCall(functionArgs)
       }
 
       default: 
-        break;
+        return;
     }
 }
 
 async function processReadToolCall(functionArgs) {
-    let content = await execReadTool(functionArgs[READ_TOOL_ARGUMENTS.filePath])
-    console.log(content);
+    return await execReadTool(functionArgs[READ_TOOL_ARGUMENTS.filePath]);
 }

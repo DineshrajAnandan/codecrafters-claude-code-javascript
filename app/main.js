@@ -1,46 +1,45 @@
-import OpenAI from "openai";
-import { TOOL_META as READ_TOOL_META } from './tools/read.js'
-import { handleToolCalls } from './aiResponseHelper.js'
+import { LLMService } from './services/llm.js'
+import { USER, TOOL} from './constants/role.js'
+import { handleToolCalls } from './toolHandler.js'
 
-async function main() {
-  const [, , flag, prompt] = process.argv;
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  const baseURL =
-    process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
-
-  if (!apiKey) {
-    throw new Error("OPENROUTER_API_KEY is not set");
-  }
+function getPrompt() {
+  const [, , flag, prompt] = process.argv;  
+  
   if (flag !== "-p" || !prompt) {
     throw new Error("error: -p flag is required");
   }
 
-  const client = new OpenAI({
-    apiKey: apiKey,
-    baseURL: baseURL,
-  });
+  return prompt;
+}
 
-  const response = await client.chat.completions.create({
-    model: "anthropic/claude-haiku-4.5",
-    messages: [{ role: "user", content: prompt }],
-    tools: [
-      READ_TOOL_META
-    ]
-  });
+async function main() {
+  const prompt = getPrompt();
+  const llm = new LLMService();
+  llm.messaage({ role: USER, content: prompt });
 
-  if (!response.choices || response.choices.length === 0) {
-    throw new Error("no choices in response");
-  }
+  while(true) {  
+    const response = await llm.call();  
+    // console.error("Logs from your program will appear here!");
 
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
+    let { toolsProcessed, toolsResponse } = await handleToolCalls(response);
 
-  let { toolsProcessed } = await handleToolCalls(response);
+    if(toolsProcessed == 0) {
+      console.log(response.choices[0].message.content);
+      break;
+    }
 
-  if(toolsProcessed == 0) {
-    console.log(response.choices[0].message.content);
+    for(let toolResponse of toolsResponse) {
+      llm.messaage({
+          role: TOOL,
+          tool_call_id: toolResponse.id,
+          content: toolResponse.content
+        })
+    }
+
   }
   
 }
 
 main();
+
+
