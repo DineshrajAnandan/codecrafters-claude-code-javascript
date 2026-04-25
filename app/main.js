@@ -89,7 +89,7 @@ async function callTools(toolCalls) {
 
 async function readFile(filePath) {
     try {
-        return await fs.readFile(filePath, 'utf-8');
+        return await fs.readFile(filePath);
     }
     catch (err) {
         console.log("Error reading file: ", err)
