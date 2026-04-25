@@ -13,13 +13,17 @@ export async function handleToolCalls(response) {
     };
   }
 
+  let toolsResponse = [];
+
+  for(let tc of toolCalls) {
+    let content = await handleToolCall(tc);
+    toolsResponse.push({ id: tc.id, content });
+  }
+
   return {
     toolsProcessed: toolCalls.length,
-    toolsResponse: toolCalls.map(tc => ({
-        id: tc.id,
-        content: handleToolCall(tc)
-    }))
-  }
+    toolsResponse
+  };
 }
 
 async function handleToolCall(toolCall) {

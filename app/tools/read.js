@@ -31,4 +31,5 @@ export async function execTool(filePath) {
         console.log("Error reading file: ", err)
     }
     
+    return "";    
 }
