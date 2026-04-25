@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import {readFile} from './tools/read'
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -49,8 +50,40 @@ async function main() {
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
 
-  // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message.content);
+  var toolCalls = getToolCallsFromResponse(response);
+
+  if(toolCalls == null || toolCalls.length == 0) {
+    console.log(response.choices[0].message.content);
+    return;
+  }
+
+  await callTools(toolCalls);
+  
+}
+
+function getToolCallsFromResponse(response) {
+   if (!response.choices || response.choices.length === 0) {
+    throw new Error("no choices in response");
+  }
+
+  return response.choices[0].message.tool_calls;
+}
+
+async function callTools(toolCalls) {
+  for(let toolCall of toolCalls) {
+    let functionName = toolCall.function.name;
+    switch(functionName) {
+      case 'Read': {
+        let args = JSON.parse(toolCall.function.arguments);
+        let content = await readFile(args['file_path'])
+        console.log(content);
+      }
+
+      default: {
+        break;
+      }
+    }
+  }
 }
 
 main();
