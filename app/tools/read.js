@@ -21,7 +21,7 @@ export const TOOL_META = {
         "required": [ARGUMENTS.filePath]
         }
     }
-    };
+};
 
 export async function execTool(filePath) {
     try {
@@ -30,6 +30,6 @@ export async function execTool(filePath) {
     catch (err) {
         console.log("Error reading file: ", err)
     }
-    
+
     return "";    
 }

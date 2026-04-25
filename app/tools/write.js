@@ -27,7 +27,6 @@ export const TOOL_META = {
   }
 }
 
-
 export async function execTool(filePath, content) {
     try {
         await fs.writeFile(filePath, content);

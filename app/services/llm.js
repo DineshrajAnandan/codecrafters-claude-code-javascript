@@ -1,12 +1,13 @@
 import OpenAI from "openai";
 import { TOOL_META as READ_TOOL_META } from '../tools/read.js'
 import { TOOL_META as WRITE_TOOL_META } from '../tools/write.js'
+import { TOOL_META as BASH_TOOL_META } from '../tools/bash.js'
 
 export class LLMService {
     client;
 
     model = "anthropic/claude-haiku-4.5";
-    tools = [ READ_TOOL_META, WRITE_TOOL_META ];
+    tools = [ READ_TOOL_META, WRITE_TOOL_META, BASH_TOOL_META ];
     messages = [];        
 
     constructor() {

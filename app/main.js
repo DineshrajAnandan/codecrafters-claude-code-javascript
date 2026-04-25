@@ -18,8 +18,7 @@ async function main() {
   llm.messaage({ role: USER, content: prompt });
 
   while(true) {  
-    const response = await llm.call();  
-    // console.error("Logs from your program will appear here!");
+    const response = await llm.call();
 
     let { toolsProcessed, toolsResponse } = await handleToolCalls(response);
 

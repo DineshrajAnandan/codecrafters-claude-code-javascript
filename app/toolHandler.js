@@ -1,5 +1,6 @@
 import { TOOL_META as READ_TOOL_META, ARGUMENTS as READ_TOOL_ARGUMENTS, execTool as execReadTool } from './tools/read.js'
 import { TOOL_META as WRITE_TOOL_META, ARGUMENTS as WRITE_TOOL_ARGUMENTS, execTool as execWriteTool } from './tools/write.js'
+import { TOOL_META as BASH_TOOL_META, ARGUMENTS as BASH_TOOL_ARGUMENTS, execTool as execBashTool } from './tools/bash.js'
 
 export async function handleToolCalls(response) {
    if (!response.choices || response.choices.length === 0) {
@@ -42,6 +43,11 @@ async function handleToolCall(toolCall) {
         return await processWriteToolCall(functionArgs)
       }
 
+      case BASH_TOOL_META.function.name: 
+      {
+        return await processBashToolCall(functionArgs)
+      }
+
       default: 
         return;
     }
@@ -53,4 +59,8 @@ async function processReadToolCall(functionArgs) {
 
 async function processWriteToolCall(functionArgs) {
     return await execWriteTool(functionArgs[WRITE_TOOL_ARGUMENTS.filePath], functionArgs[WRITE_TOOL_ARGUMENTS.content]);
+}
+
+async function processBashToolCall(functionArgs) {
+    return await execBashTool(functionArgs[BASH_TOOL_ARGUMENTS.command]);
 }
