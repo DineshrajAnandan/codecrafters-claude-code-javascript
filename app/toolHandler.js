@@ -1,4 +1,5 @@
 import { TOOL_META as READ_TOOL_META, ARGUMENTS as READ_TOOL_ARGUMENTS, execTool as execReadTool } from './tools/read.js'
+import { TOOL_META as WRITE_TOOL_META, ARGUMENTS as WRITE_TOOL_ARGUMENTS, execTool as execWriteTool } from './tools/write.js'
 
 export async function handleToolCalls(response) {
    if (!response.choices || response.choices.length === 0) {
@@ -36,6 +37,11 @@ async function handleToolCall(toolCall) {
         return await processReadToolCall(functionArgs)
       }
 
+      case WRITE_TOOL_META.function.name: 
+      {
+        return await processWriteToolCall(functionArgs)
+      }
+
       default: 
         return;
     }
@@ -43,4 +49,8 @@ async function handleToolCall(toolCall) {
 
 async function processReadToolCall(functionArgs) {
     return await execReadTool(functionArgs[READ_TOOL_ARGUMENTS.filePath]);
+}
+
+async function processWriteToolCall(functionArgs) {
+    return await execWriteTool(functionArgs[WRITE_TOOL_ARGUMENTS.filePath], functionArgs[WRITE_TOOL_ARGUMENTS.content]);
 }
