@@ -32,7 +32,7 @@ export class LLMService {
     }
 
     async call() {
-        let response = await client.chat.completions.create({
+        let response = await this.client.chat.completions.create({
             model: this.model,
             messages: this.messages,
             tools: this.tools
