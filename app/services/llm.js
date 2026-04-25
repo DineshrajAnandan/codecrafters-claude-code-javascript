@@ -1,6 +1,5 @@
 import OpenAI from "openai";
-import { TOOL_META as READ_TOOL_META } from './tools/read.js'
-import { ASSISTANT } from "../constants/role.js";
+import { TOOL_META as READ_TOOL_META } from '../tools/read.js'
 
 export class LLMService {
     client;
