@@ -1,4 +1,4 @@
-import { TOOL_META as READ_TOOL_META, ARGUMENTS as READ_TOOL_ARGUMENTS, execTool as execReadTool } from './tools/read'
+import { TOOL_META as READ_TOOL_META, ARGUMENTS as READ_TOOL_ARGUMENTS, execTool as execReadTool } from './tools/read.js'
 
 export async function handleToolCalls(response) {
    if (!response.choices || response.choices.length === 0) {
